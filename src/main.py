@@ -7,6 +7,7 @@ import os
 import signal
 import sys
 import threading
+import time
 
 
 # Set at build time from the git tag (Docker build-arg APP_VERSION)
@@ -218,8 +219,12 @@ def main():
 
     # Wait for stop, picking up log files of new hosts in the meantime
     try:
-        while not stop_event.wait(RESCAN_INTERVAL):
-            start_watchers(initial=False)
+        t = time.monotonic() + RESCAN_INTERVAL
+        while not stop_event.is_set(): # use time.sleep instead of self._stop.wait to reduce CPU usage
+            if time.monotonic() > t:
+                t = time.monotonic() + RESCAN_INTERVAL
+                start_watchers(initial=False)
+            time.sleep(0.1)
     except KeyboardInterrupt:
         stop_event.set()
 

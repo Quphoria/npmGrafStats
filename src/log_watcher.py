@@ -92,4 +92,5 @@ class LogWatcher:
                     except OSError:
                         return  # File gone, retry
 
-                    self._stop.wait(0.1)
+                    # increased from 0.1 to 1 to reduce CPU usage
+                    time.sleep(1) # use time.sleep instead of self._stop.wait to reduce CPU usage
